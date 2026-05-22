@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>계산기 - calc2</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      margin: 0;
+      background: #f8f9fa;
+      font-family: 'Malgun Gothic', sans-serif;
+    }
+
+    @media (max-width:540px) {
+      div.empty { display: none; }
+      div.vertical { display: block; }
+      div.horizontal { display: none; }
+    }
+    @media (max-width:360px) {
+      div.empty { display: block; }
+      div.vertical { display: none; }
+      div.horizontal { display: none; }
+    }
+    @media (min-width:541px) {
+      div.empty { display: none; }
+      div.vertical { display: none; }
+      div.horizontal { display: block; }
+    }
+
+    div.empty p { text-align: center; color: #999; }
+
+    table {
+      border-spacing: 0;
+      background: #d4d4d4;
+      border-radius: 12px;
+      padding: 8px;
+      border: 2px solid #b0b0b0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    td { padding: 3px; }
+    td.display-cell { background: white; padding: 4px; }
+
+    #display1, #display2 {
+      display: block; width: 100%; text-align: right;
+      font-size: 1.4em; padding: 6px 10px; border: 1px solid #ccc;
+      background: white; box-sizing: border-box; min-height: 45px;
+    }
+
+    button {
+      width: 60px; height: 50px; font-size: 1em;
+      border: 1px solid #777; background: #e0e0e0;
+      cursor: pointer; border-radius: 4px;
+    }
+    button:hover { background: #c8c8c8; }
+    button.op  { background: #f5a623; color: white; font-weight: bold; }
+    button.num { background: #ffffff; font-weight: bold; }
+    button.mem { background: #b8c6db; font-weight: bold; }
+
+    .credit { text-align: right; font-size: 0.75em; color: #888; margin-top: 4px; }
+
+    .description-container {
+      max-width: 500px;
+      margin-top: 40px;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      line-height: 1.7;
+    }
+    .description-container h2 {
+      color: #333; font-size: 1.2em;
+      border-left: 4px solid #f5a623;
+      padding-left: 10px; margin-bottom: 15px;
+    }
+    .description-container ul {
+      padding-left: 20px; font-size: 0.95em; color: #555;
+    }
+    .description-container li { margin-bottom: 10px; }
+    .highlight { color: #d35400; font-weight: bold; }
+    .mem-badge {
+      background: #b8c6db; padding: 2px 6px;
+      border-radius: 3px; font-weight: bold; font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="empty"><p>표시할 수 없음 (화면을 넓혀주세요).</p></div>
+
+  <!-- 세로 -->
+  <div class="vertical">
+    <table width="300">
+      <tr><td colspan="4" class="display-cell"><span id="display1">0</span></td></tr>
+      <tr>
+        <td><button id="btn-back">⌫</button></td>
+        <td><button id="btn-00">00</button></td>
+        <td><button id="btn-recip">1/x</button></td>
+        <td><button class="mem" id="btn-mc">MC</button></td>
+      </tr>
+      <tr>
+        <td><button id="btn-ce">CE</button></td>
+        <td><button id="btn-sqrt">√x</button></td>
+        <td><button id="btn-pct">%</button></td>
+        <td><button class="op" id="btn-div">÷</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" id="btn-7">7</button></td>
+        <td><button class="num" id="btn-8">8</button></td>
+        <td><button class="num" id="btn-9">9</button></td>
+        <td><button class="op" id="btn-mul">×</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" id="btn-4">4</button></td>
+        <td><button class="num" id="btn-5">5</button></td>
+        <td><button class="num" id="btn-6">6</button></td>
+        <td><button class="op" id="btn-sub">-</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" id="btn-1">1</button></td>
+        <td><button class="num" id="btn-2">2</button></td>
+        <td><button class="num" id="btn-3">3</button></td>
+        <td><button class="op" id="btn-add">+</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" id="btn-0">0</button></td>
+        <td><button class="num" id="btn-dot">.</button></td>
+        <td><button class="num" id="btn-sign">+/-</button></td>
+        <td><button class="op" id="btn-eq">=</button></td>
+      </tr>
+      <tr>
+        <td><button id="btn-pi">π</button></td>
+        <td><button id="btn-sq">x²</button></td>
+        <td><button class="mem" id="btn-r2">R2</button></td>
+        <td><button class="mem" id="btn-r0">R0</button></td>
+      </tr>
+    </table>
+    <div class="credit">[20233128 조은]</div>
+  </div>
+
+  <!-- 가로 -->
+  <div class="horizontal">
+    <table width="480">
+      <tr><td colspan="7" class="display-cell"><span id="display2">0</span></td></tr>
+      <tr>
+        <td><button id="btn-back2">⌫</button></td>
+        <td><button id="btn-002">00</button></td>
+        <td><button class="num" id="btn-72">7</button></td>
+        <td><button class="num" id="btn-82">8</button></td>
+        <td><button class="num" id="btn-92">9</button></td>
+        <td><button class="op" id="btn-div2">÷</button></td>
+        <td><button class="mem" id="btn-r22">R2</button></td>
+      </tr>
+      <tr>
+        <td><button id="btn-recip2">1/x</button></td>
+        <td><button class="mem" id="btn-mc2">MC</button></td>
+        <td><button class="num" id="btn-42">4</button></td>
+        <td><button class="num" id="btn-52">5</button></td>
+        <td><button class="num" id="btn-62">6</button></td>
+        <td><button class="op" id="btn-mul2">×</button></td>
+        <td><button class="mem" id="btn-r02">R0</button></td>
+      </tr>
+      <tr>
+        <td><button id="btn-pi2">π</button></td>
+        <td><button id="btn-sq2">x²</button></td>
+        <td><button class="num" id="btn-12">1</button></td>
+        <td><button class="num" id="btn-22">2</button></td>
+        <td><button class="num" id="btn-32">3</button></td>
+        <td><button class="op" id="btn-sub2">-</button></td>
+        <td><button id="btn-ce2">CE</button></td>
+      </tr>
+      <tr>
+        <td><button id="btn-sqrt2">√x</button></td>
+        <td><button id="btn-pct2">%</button></td>
+        <td><button class="num" id="btn-02">0</button></td>
+        <td><button class="num" id="btn-dot2">.</button></td>
+        <td><button class="num" id="btn-sign2">+/-</button></td>
+        <td><button class="op" id="btn-add2">+</button></td>
+        <td><button class="op" id="btn-eq2">=</button></td>
+      </tr>
+    </table>
+    <div class="credit">[20233128 조은]</div>
+  </div>
+
+  <div class="description-container">
+    <h2>계산기 주요 기능</h2>
+    <ul>
+      <li><span class="highlight">기본 및 특수 연산:</span> 사칙연산(＋ － × ÷)은 물론 제곱(x²), 제곱근(√x), 역수(1/x), π 입력 등 다양한 수학 기능을 지원합니다.</li>
+      <li><span class="highlight">⌫ (백스페이스):</span> 현재 입력된 숫자의 마지막 자리 하나를 삭제합니다. 한 자리만 남으면 자동으로 0이 됩니다.</li>
+      <li><span class="highlight">00 버튼:</span> 현재 숫자 뒤에 '00'을 한 번에 붙여 큰 숫자를 빠르게 입력할 수 있습니다. (예: 5 → 500)</li>
+      <li><span class="highlight">1/x (역수):</span> 현재 화면에 표시된 숫자의 역수(1 나누기 현재값)를 계산합니다. 0은 계산 불가입니다.</li>
+      <li><span class="highlight">메모리 기능 R0 / R2:</span>
+        숫자를 입력한 뒤 버튼을 누르면 해당 값이 저장됩니다. 이후 다시 누르면 저장된 값을 불러옵니다.</li>
+      <li><span class="highlight">MC (Memory Clear):</span> R0과 R2에 저장된 메모리를 모두 초기화합니다.</li>
+      <li><span class="highlight">반응형 디자인:</span> 화면 크기에 따라 가로형(541px 이상) / 세로형(361~540px) 레이아웃이 자동 전환됩니다.</li>
+    </ul>
+  </div>
+
+  <script>
+    let curValue = 0, operator = '', newInput = true, R0 = 0, R2 = 0;
+
+    function setDisplay(val) {
+      const d1 = document.getElementById('display1');
+      const d2 = document.getElementById('display2');
+      if (d1) d1.innerHTML = val;
+      if (d2) d2.innerHTML = val;
+    }
+
+    function getVal() {
+      const v = document.querySelector('.vertical');
+      const isVertical = v && window.getComputedStyle(v).display !== 'none';
+      const d = document.getElementById(isVertical ? 'display1' : 'display2');
+      return d ? d.innerHTML : '0';
+    }
+
+    /* ── 함수 ── */
+    function numberButton(num) {
+      if (newInput) { setDisplay(num); newInput = false; }
+      else { const cur = getVal(); setDisplay(cur === '0' ? num : cur + num); }
+    }
+
+    function dotButton() {
+      const cur = getVal();
+      if (newInput) { setDisplay('0.'); newInput = false; }
+      else if (!cur.includes('.')) setDisplay(cur + '.');
+    }
+
+    function operatorButton(op) {
+      curValue = parseFloat(getVal()); operator = op; newInput = true;
+    }
+
+    function equalButton() {
+      if (!operator) return;
+      const second = parseFloat(getVal());
+      let result;
+      if (operator === '+') result = curValue + second;
+      else if (operator === '-') result = curValue - second;
+      else if (operator === '*') result = curValue * second;
+      else if (operator === '/') result = second !== 0 ? curValue / second : 'Error';
+      if (typeof result === 'number') result = parseFloat(result.toFixed(10));
+      setDisplay(result);
+      curValue = typeof result === 'number' ? result : 0;
+      operator = ''; newInput = true;
+    }
+
+    function ceButton() { curValue = 0; operator = ''; newInput = true; setDisplay('0'); }
+
+    function sqrtButton() {
+      const v = parseFloat(getVal());
+      setDisplay(v >= 0 ? parseFloat(Math.sqrt(v).toFixed(10)) : 'Error');
+      newInput = true;
+    }
+
+    function squareButton() {
+      setDisplay(parseFloat(Math.pow(parseFloat(getVal()), 2).toFixed(10)));
+      newInput = true;
+    }
+
+    function percentButton() {
+      setDisplay(parseFloat(getVal()) / 100); newInput = true;
+    }
+
+    function signButton() { setDisplay(parseFloat(getVal()) * -1); }
+
+    function piButton() { setDisplay(Math.PI.toFixed(10)); newInput = true; }
+
+    function reciprocalButton() {
+      const v = parseFloat(getVal());
+      setDisplay(v !== 0 ? parseFloat((1 / v).toFixed(10)) : 'Error');
+      newInput = true;
+    }
+
+    function backspaceButton() {
+      if (newInput) return;
+      const cur = getVal();
+      const next = cur.length > 1 ? cur.slice(0, -1) : '0';
+      setDisplay(next === '-' ? '0' : next);
+    }
+
+    function doubleZeroButton() {
+      if (newInput) { setDisplay('0'); newInput = false; }
+      else { const cur = getVal(); if (cur !== '0') setDisplay(cur + '00'); }
+    }
+
+    function r0Button() {
+      const cur = parseFloat(getVal());
+      if (!newInput) {
+        R0 = cur; const temp = getVal(); setDisplay('R0 Saved');
+        setTimeout(() => { setDisplay(temp); newInput = true; }, 500);
+      } else { setDisplay(R0); newInput = true; }
+    }
+
+    function r2Button() {
+      const cur = parseFloat(getVal());
+      if (!newInput) {
+        R2 = cur; const temp = getVal(); setDisplay('R2 Saved');
+        setTimeout(() => { setDisplay(temp); newInput = true; }, 500);
+      } else { setDisplay(R2); newInput = true; }
+    }
+
+    function mcButton() {
+      R0 = 0; R2 = 0; setDisplay('Mem Clear');
+      setTimeout(() => { setDisplay('0'); newInput = true; }, 600);
+    }
+
+    /* ── addEventListener 연결 (세로) ── */
+    document.getElementById('btn-0').addEventListener('click', () => numberButton(0));
+    document.getElementById('btn-1').addEventListener('click', () => numberButton(1));
+    document.getElementById('btn-2').addEventListener('click', () => numberButton(2));
+    document.getElementById('btn-3').addEventListener('click', () => numberButton(3));
+    document.getElementById('btn-4').addEventListener('click', () => numberButton(4));
+    document.getElementById('btn-5').addEventListener('click', () => numberButton(5));
+    document.getElementById('btn-6').addEventListener('click', () => numberButton(6));
+    document.getElementById('btn-7').addEventListener('click', () => numberButton(7));
+    document.getElementById('btn-8').addEventListener('click', () => numberButton(8));
+    document.getElementById('btn-9').addEventListener('click', () => numberButton(9));
+    document.getElementById('btn-dot').addEventListener('click', dotButton);
+    document.getElementById('btn-sign').addEventListener('click', signButton);
+    document.getElementById('btn-add').addEventListener('click', () => operatorButton('+'));
+    document.getElementById('btn-sub').addEventListener('click', () => operatorButton('-'));
+    document.getElementById('btn-mul').addEventListener('click', () => operatorButton('*'));
+    document.getElementById('btn-div').addEventListener('click', () => operatorButton('/'));
+    document.getElementById('btn-eq').addEventListener('click', equalButton);
+    document.getElementById('btn-ce').addEventListener('click', ceButton);
+    document.getElementById('btn-sqrt').addEventListener('click', sqrtButton);
+    document.getElementById('btn-pct').addEventListener('click', percentButton);
+    document.getElementById('btn-pi').addEventListener('click', piButton);
+    document.getElementById('btn-sq').addEventListener('click', squareButton);
+    document.getElementById('btn-r0').addEventListener('click', r0Button);
+    document.getElementById('btn-r2').addEventListener('click', r2Button);
+    document.getElementById('btn-mc').addEventListener('click', mcButton);
+    document.getElementById('btn-back').addEventListener('click', backspaceButton);
+    document.getElementById('btn-00').addEventListener('click', doubleZeroButton);
+    document.getElementById('btn-recip').addEventListener('click', reciprocalButton);
+
+    /* ── addEventListener 연결 (가로) ── */
+    document.getElementById('btn-02').addEventListener('click', () => numberButton(0));
+    document.getElementById('btn-12').addEventListener('click', () => numberButton(1));
+    document.getElementById('btn-22').addEventListener('click', () => numberButton(2));
+    document.getElementById('btn-32').addEventListener('click', () => numberButton(3));
+    document.getElementById('btn-42').addEventListener('click', () => numberButton(4));
+    document.getElementById('btn-52').addEventListener('click', () => numberButton(5));
+    document.getElementById('btn-62').addEventListener('click', () => numberButton(6));
+    document.getElementById('btn-72').addEventListener('click', () => numberButton(7));
+    document.getElementById('btn-82').addEventListener('click', () => numberButton(8));
+    document.getElementById('btn-92').addEventListener('click', () => numberButton(9));
+    document.getElementById('btn-dot2').addEventListener('click', dotButton);
+    document.getElementById('btn-sign2').addEventListener('click', signButton);
+    document.getElementById('btn-add2').addEventListener('click', () => operatorButton('+'));
+    document.getElementById('btn-sub2').addEventListener('click', () => operatorButton('-'));
+    document.getElementById('btn-mul2').addEventListener('click', () => operatorButton('*'));
+    document.getElementById('btn-div2').addEventListener('click', () => operatorButton('/'));
+    document.getElementById('btn-eq2').addEventListener('click', equalButton);
+    document.getElementById('btn-ce2').addEventListener('click', ceButton);
+    document.getElementById('btn-sqrt2').addEventListener('click', sqrtButton);
+    document.getElementById('btn-pct2').addEventListener('click', percentButton);
+    document.getElementById('btn-pi2').addEventListener('click', piButton);
+    document.getElementById('btn-sq2').addEventListener('click', squareButton);
+    document.getElementById('btn-r02').addEventListener('click', r0Button);
+    document.getElementById('btn-r22').addEventListener('click', r2Button);
+    document.getElementById('btn-mc2').addEventListener('click', mcButton);
+    document.getElementById('btn-back2').addEventListener('click', backspaceButton);
+    document.getElementById('btn-002').addEventListener('click', doubleZeroButton);
+    document.getElementById('btn-recip2').addEventListener('click', reciprocalButton);
+  </script>
+</body>
+</html>

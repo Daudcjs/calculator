@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    @media (max-width:540px) {
+      div.empty      { display: none; }
+      div.vertical   { display: block; }
+      div.horizontal { display: none; }
+    }
+    @media (max-width:360px) {
+      div.empty      { display: block; }
+      div.vertical   { display: none; }
+      div.horizontal { display: none; }
+    }
+    @media (min-width:541px) {
+      div.empty      { display: none; }
+      div.vertical   { display: none; }
+      div.horizontal { display: block; }
+    }
+
+    div.empty p { text-align: center; margin-top: 40px; color: #999; }
+
+    table {
+      border-spacing: 0;
+      background: #d4d4d4;
+      border-radius: 12px;
+      padding: 8px;
+      border: 2px solid #b0b0b0;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+    }
+
+    td { padding: 3px; }
+
+    td.display-cell {
+      background: white;
+      padding: 4px;
+    }
+
+    #display1, #display2 {
+      display: block;
+      width: 100%;
+      text-align: right;
+      font-size: 1.4em;
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      background: white;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 60px;
+      height: 50px;
+      font-size: 1em;
+      border: 1px solid #777;
+      background: #e0e0e0;
+      cursor: pointer;
+    }
+    button:hover { background: #c8c8c8; }
+
+    button.op {
+      background: #f5a623;
+      color: #000;
+      font-weight: bold;
+    }
+    button.op:hover { background: #d4891a; }
+
+    button.num {
+      background: #ffffff;
+      color: #000;
+      font-weight: bold;
+    }
+    button.num:hover { background: #c6c6c6; }
+
+    .credit {
+      text-align: right;
+      font-size: 0.75em;
+      color: #888;
+      margin-top: 2px;
+      margin-right: 4px;
+      padding-bottom: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="empty"><p>표시할수 없음.</p></div>
+
+  <!-- 세로 레이아웃 -->
+  <div class="vertical" style="border-radius:12px; overflow:hidden;">
+    <table width="300" border="0">
+      <tr><td colspan="4" class="display-cell">
+        <span id="display1">0</span>
+      </td></tr>
+      <tr>
+        <td><button></button></td>
+        <td><button></button></td>
+        <td><button></button></td>
+        <td><button></button></td>
+      </tr>
+      <tr>
+        <td><button onclick="ceButton()">CE</button></td>
+        <td><button onclick="sqrtButton()">√x</button></td>
+        <td><button onclick="percentButton()">%</button></td>
+        <td><button class="op" onclick="operatorButton('/')">÷</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" onclick="numberButton(7)">7</button></td>
+        <td><button class="num" onclick="numberButton(8)">8</button></td>
+        <td><button class="num" onclick="numberButton(9)">9</button></td>
+        <td><button class="op" onclick="operatorButton('*')">×</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" onclick="numberButton(4)">4</button></td>
+        <td><button class="num" onclick="numberButton(5)">5</button></td>
+        <td><button class="num" onclick="numberButton(6)">6</button></td>
+        <td><button class="op" onclick="operatorButton('-')">-</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" onclick="numberButton(1)">1</button></td>
+        <td><button class="num" onclick="numberButton(2)">2</button></td>
+        <td><button class="num" onclick="numberButton(3)">3</button></td>
+        <td><button class="op" onclick="operatorButton('+')">+</button></td>
+      </tr>
+      <tr>
+        <td><button class="num" onclick="numberButton(0)">0</button></td>
+        <td><button class="num" onclick="dotButton()">.</button></td>
+        <td><button class="num" onclick="signButton()">+/-</button></td>
+        <td><button class="op" onclick="equalButton()">=</button></td>
+      </tr>
+      <tr>
+        <td><button onclick="piButton()">π</button></td>
+        <td><button onclick="squareButton()">x²</button></td>
+        <td><button onclick="r2Button()">R2</button></td>
+        <td><button onclick="r0Button()">R0</button></td>
+      </tr>
+    </table>
+    <div class="credit">[20233128 조은]</div>
+  </div>
+
+  <!-- 가로 레이아웃 -->
+  <div class="horizontal" style="border-radius:12px; overflow:hidden;">
+    <table width="480" border="0">
+      <tr><td colspan="7" class="display-cell">
+        <span id="display2">0</span>
+      </td></tr>
+      <tr>
+        <td><button></button></td>
+        <td><button></button></td>
+        <td><button class="num" onclick="numberButton(7)">7</button></td>
+        <td><button class="num" onclick="numberButton(8)">8</button></td>
+        <td><button class="num" onclick="numberButton(9)">9</button></td>
+        <td><button class="op" onclick="operatorButton('/')">÷</button></td>
+        <td><button onclick="r2Button()">R2</button></td>
+      </tr>
+      <tr>
+        <td><button></button></td>
+        <td><button></button></td>
+        <td><button class="num" onclick="numberButton(4)">4</button></td>
+        <td><button class="num" onclick="numberButton(5)">5</button></td>
+        <td><button class="num" onclick="numberButton(6)">6</button></td>
+        <td><button class="op" onclick="operatorButton('*')">×</button></td>
+        <td><button onclick="r0Button()">R0</button></td>
+      </tr>
+      <tr>
+        <td><button onclick="piButton()">π</button></td>
+        <td><button onclick="squareButton()">x²</button></td>
+        <td><button class="num" onclick="numberButton(1)">1</button></td>
+        <td><button class="num" onclick="numberButton(2)">2</button></td>
+        <td><button class="num" onclick="numberButton(3)">3</button></td>
+        <td><button class="op" onclick="operatorButton('-')">-</button></td>
+        <td><button onclick="ceButton()">CE</button></td>
+      </tr>
+      <tr>
+        <td><button onclick="sqrtButton()">√x</button></td>
+        <td><button onclick="percentButton()">%</button></td>
+        <td><button class="num" onclick="numberButton(0)">0</button></td>
+        <td><button class="num" onclick="dotButton()">.</button></td>
+        <td><button class="num" onclick="signButton()">+/-</button></td>
+        <td><button class="op" onclick="operatorButton('+')">+</button></td>
+        <td><button class="op" onclick="equalButton()">=</button></td>
+      </tr>
+    </table>
+    <div class="credit">[20233128 조은]</div>
+  </div>
+
+  <script>
+    let curValue = 0;
+    let operator = '';
+    let newInput = true;
+    let R0 = 0;
+    let R2 = 0;
+
+    function setDisplay(val) {
+      const d1 = document.getElementById('display1');
+      const d2 = document.getElementById('display2');
+      if (d1) d1.innerHTML = val;
+      if (d2) d2.innerHTML = val;
+    }
+
+    function getVal() {
+      const d = document.getElementById('display1') || document.getElementById('display2');
+      return d ? d.innerHTML : '0';
+    }
+
+    function numberButton(num) {
+      if (newInput) {
+        setDisplay(num);
+        newInput = false;
+      } else {
+        const cur = getVal();
+        if (cur === '0') setDisplay(num);
+        else setDisplay(cur + num);
+      }
+    }
+
+    function dotButton() {
+      const cur = getVal();
+      if (newInput) { setDisplay('0.'); newInput = false; }
+      else if (!cur.includes('.')) setDisplay(cur + '.');
+    }
+
+    function operatorButton(op) {
+      curValue = parseFloat(getVal());
+      operator = op;
+      newInput = true;
+    }
+
+    function equalButton() {
+      const cur = parseFloat(getVal());
+      let result = curValue;
+      if (operator === '+') result = curValue + cur;
+      else if (operator === '-') result = curValue - cur;
+      else if (operator === '*') result = curValue * cur;
+      else if (operator === '/') result = cur !== 0 ? curValue / cur : 'Error';
+      if (typeof result === 'number') result = parseFloat(result.toFixed(10));
+      setDisplay(result);
+      operator = '';
+      newInput = true;
+    }
+
+    function ceButton() {
+      curValue = 0; operator = ''; newInput = true; setDisplay('0');
+    }
+
+    function sqrtButton() {
+      const cur = parseFloat(getVal());
+      setDisplay(cur >= 0 ? parseFloat(Math.sqrt(cur).toFixed(10)) : 'Error');
+      newInput = true;
+    }
+
+    function squareButton() {
+      const cur = parseFloat(getVal());
+      setDisplay(parseFloat((cur * cur).toFixed(10)));
+      newInput = true;
+    }
+
+    function percentButton() {
+      const cur = parseFloat(getVal());
+      setDisplay(parseFloat((cur / 100).toFixed(10)));
+      newInput = true;
+    }
+
+    function signButton() {
+      setDisplay(parseFloat(getVal()) * -1);
+    }
+
+    function piButton() {
+      setDisplay(Math.PI.toFixed(10)); newInput = true;
+    }
+
+    function r0Button() {
+      if (newInput && R0 !== 0) setDisplay(R0);
+      else { R0 = parseFloat(getVal()); newInput = true; }
+    }
+
+    function r2Button() {
+      if (newInput && R2 !== 0) setDisplay(R2);
+      else { R2 = parseFloat(getVal()); newInput = true; }
+    }
+  </script>
+</body>
+</html>
